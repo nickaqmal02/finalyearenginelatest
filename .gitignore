@@ -1,0 +1,28 @@
+# Virtual Environment
+venv/
+
+# Database
+db.sqlite3
+
+# Media files (WhatsApp uploads)
+media/
+*.txt
+*.csv
+
+# Python
+__pycache__/
+*.pyc
+
+# Environment
+.env
+
+# IDE
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
