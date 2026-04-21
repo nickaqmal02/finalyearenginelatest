@@ -1,0 +1,120 @@
+{% extends "chat_analyzer/auth/base_auth.html" %}
+{% load crispy_forms_tags %}
+
+{% block title %}Register - Choose Role{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <div class="card">
+            <div class="card-header text-center">
+                <h3 class="mb-0">Create Account</h3>
+                <small class="text-muted">Choose how you want to register</small>
+            </div>
+            <div class="card-body text-center">
+                <!-- Registration Options -->
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <button type="button" class="btn btn-outline-primary w-100 py-3" data-bs-toggle="modal" data-bs-target="#adminModal">
+                            <i class="fas fa-user-shield fa-2x mb-2"></i><br>
+                            <strong>Admin</strong><br>
+                            <small>Full access</small>
+                        </button>
+                    </div>
+                    <div class="col-md-4">
+                        <button type="button" class="btn btn-outline-info w-100 py-3" data-bs-toggle="modal" data-bs-target="#managerModal">
+                            <i class="fas fa-user-tie fa-2x mb-2"></i><br>
+                            <strong>Manager</strong><br>
+                            <small>Limited access</small>
+                        </button>
+                    </div>
+                    
+                </div>
+                
+                <hr class="my-4">
+                
+                <p class="mb-0">
+                    Already have an account? <a href="{% url 'chat_analyzer:login' %}">Login here</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Admin Registration Modal -->
+<div class="modal fade" id="adminModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-user-shield"></i> Register as Admin
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form method="post" action="{% url 'chat_analyzer:admin_register' %}">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="admin_username" class="form-label">Username</label>
+                        <input type="text" class="form-control" name="username" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="admin_name" class="form-label">Full Name</label>
+                        <input type="text" class="form-control" name="name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="admin_phone" class="form-label">Phone Number</label>
+                        <input type="tel" class="form-control" name="phone_number" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="admin_password" class="form-label">Password</label>
+                        <input type="password" class="form-control" name="password" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="admin_confirm_password" class="form-label">Confirm Password</label>
+                        <input type="password" class="form-control" name="confirm_password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Register as Admin</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Manager Registration Modal -->
+<div class="modal fade" id="managerModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-info text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-user-tie"></i> Register as Manager
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form method="post" action="{% url 'chat_analyzer:manager_register' %}">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="manager_username" class="form-label">Username</label>
+                        <input type="text" class="form-control" name="username" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="manager_password" class="form-label">Password</label>
+                        <input type="password" class="form-control" name="password" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="manager_confirm_password" class="form-label">Confirm Password</label>
+                        <input type="password" class="form-control" name="confirm_password" required>
+                    </div>
+                    <div class="alert alert-info">
+                        <small>Note: Manager accounts must be approved by an Admin</small>
+                    </div>
+                    <button type="submit" class="btn btn-info w-100">Register as Manager</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+{% endblock %}

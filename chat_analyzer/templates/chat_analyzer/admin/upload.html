@@ -1,0 +1,47 @@
+{% extends "chat_analyzer/admin/base_admin.html" %}
+{% load crispy_forms_tags %}
+
+{% block title %}Upload WhatsApp Chat{% endblock %}
+
+{% block admin_content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fab fa-whatsapp"></i> Upload WhatsApp Chat</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    {{ form|crispy }}
+                    
+                    <div class="alert alert-info mt-3">
+                        <i class="fas fa-info-circle"></i> 
+                        <strong>How to export WhatsApp chat:</strong>
+                        <ol class="mb-0 mt-2">
+                            <li>Open the WhatsApp chat</li>
+                            <li>Tap the menu (⋮) → More → Export Chat</li>
+                            <li>Choose "Without Media"</li>
+                            <li>Save the .txt file</li>
+                            <li>Upload it here</li>
+                        </ol>
+                    </div>
+                    
+                    <div class="alert alert-warning">
+                        <i class="fas fa-lightbulb"></i>
+                        <strong>Tip for best matching:</strong>
+                        <p class="mb-0 mt-1">Messages will be automatically linked to clients if the sender matches a client's phone number or username in your database.</p>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary mt-3">
+                        <i class="fas fa-upload"></i> Upload and Process
+                    </button>
+                    <a href="{% url 'chat_analyzer:admin_conversation_list' %}" class="btn btn-secondary mt-3">
+                        <i class="fas fa-comments"></i> View All Messages
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,80 @@
+{% extends "chat_analyzer/admin/base_admin.html" %}
+
+{% block title %}{{ manager.username }} - Details{% endblock %}
+
+{% block admin_content %}
+<div class="row">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-info-circle"></i> Manager Information</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Username:</strong> {{ manager.username }}</p>
+                <p><strong>Status:</strong> 
+                    {% if manager.is_active %}
+                        <span class="badge bg-success">Active</span>
+                    {% else %}
+                        <span class="badge bg-danger">Inactive</span>
+                    {% endif %}
+                </p>
+                <p><strong>Registered:</strong> {{ manager.created_at|date:"Y-m-d H:i" }}</p>
+                <p><strong>Assigned Clients:</strong> {{ client_count }}</p>
+                
+                <hr>
+                <div class="d-grid gap-2">
+                    <a href="{% url 'chat_analyzer:admin_manager_edit' manager.id %}" class="btn btn-warning">
+                        <i class="fas fa-edit"></i> Edit Manager
+                    </a>
+                    <a href="{% url 'chat_analyzer:admin_manager_password' manager.id %}" class="btn btn-secondary">
+                        <i class="fas fa-key"></i> Reset Password
+                    </a>
+                    <a href="{% url 'chat_analyzer:admin_manager_delete' manager.id %}" class="btn btn-danger">
+                        <i class="fas fa-trash"></i> Delete Manager
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-users"></i> Assigned Clients</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Parent Name</th>
+                                <th>Child Name</th>
+                                <th>Phone</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for client in assigned_clients %}
+                            <tr>
+                                <td>{{ client.parent_name }}</td>
+                                <td>{{ client.child_name }}</td>
+                                <td>{{ client.phone_number }}</td>
+                                <td>
+                                    <span class="badge {% if client.status == 'active' %}bg-success{% else %}bg-danger{% endif %}">
+                                        {{ client.status }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-center">No clients assigned to this manager.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
