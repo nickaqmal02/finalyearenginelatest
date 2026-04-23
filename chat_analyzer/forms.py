@@ -1,5 +1,5 @@
 from django import forms
-from .models import Client, Admin, Manager
+from .models import Client, Admin, Therapist
 from django.contrib.auth.hashers import check_password
 from crispy_forms.helper import FormHelper
 from crispy_forms.layout import Layout, Submit, Row, Column, HTML, Field
@@ -55,16 +55,16 @@ class AdminRegisterationForm(forms.ModelForm):
         return admin
     
     
-""" manager registeration forms """
-class ManagerRegistrationForm(forms.ModelForm):
-    """Form for Manager registration"""
+""" therapist registeration forms """
+class TherapistRegistrationForm(forms.ModelForm):
+    """Form for Therapist registration"""
     confirm_password = forms.CharField(
         widget=forms.PasswordInput(attrs={'class': 'form-control'}),
         label='Confirm Password'
     )
     
     class Meta:
-        model = Manager
+        model = Therapist
         fields = ['username', 'password']
         widgets = {
             'username': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter username'}),
@@ -73,7 +73,7 @@ class ManagerRegistrationForm(forms.ModelForm):
     
     def clean_username(self):
         username = self.cleaned_data.get('username')
-        if Manager.objects.filter(username=username).exists():
+        if Therapist.objects.filter(username=username).exists():
             raise forms.ValidationError('Username already exists')
         return username
     
@@ -88,11 +88,11 @@ class ManagerRegistrationForm(forms.ModelForm):
         return cleaned_data
     
     def save(self, commit=True):
-        manager = super().save(commit=False)
-        manager.set_password(self.cleaned_data['password'])
+        therapist = super().save(commit=False)
+        therapist.set_password(self.cleaned_data['password'])
         if commit:
-            manager.save()
-        return manager
+            therapist.save()
+        return therapist
 
 # ========== CLIENT FORMS (NO PASSWORD) ==========
 
@@ -135,16 +135,16 @@ class LoginForm(forms.Form):
             except Admin.DoesNotExist:
                 pass
             
-            # Check Manager
+            # Check Therapist
             try:
-                manager = Manager.objects.get(username=username)
-                if manager.check_password(password):
-                    cleaned_data['user_id'] = manager.id
-                    cleaned_data['user_name'] = manager.username
-                    cleaned_data['role'] = 'manager'
-                    cleaned_data['user'] = manager
+                therapist = Therapist.objects.get(username=username)
+                if therapist.check_password(password):
+                    cleaned_data['user_id'] = therapist.id
+                    cleaned_data['user_name'] = therapist.username
+                    cleaned_data['role'] = 'therapist'
+                    cleaned_data['user'] = therapist
                     return cleaned_data
-            except Manager.DoesNotExist:
+            except Therapist.DoesNotExist:
                 pass
             
             raise forms.ValidationError('Invalid username or password')
@@ -175,15 +175,15 @@ class ClientForm(forms.ModelForm):
         }
 
 
-""" ::::::::::::::::: MANAGER MANAGEMENT FROM ADMIN PAGE ::::::::::::::::::::::"""
-class ManagerForm(forms.ModelForm):
+""" ::::::::::::::::: THERAPIST MANAGEMENT FROM ADMIN PAGE ::::::::::::::::::::::"""
+class TherapistForm(forms.ModelForm):
     confirm_password = forms.CharField(
         widget = forms.PasswordInput(attrs={'class': 'form-control'}),
         label = 'Confirm Password'
     )
 
     class Meta:
-        model = Manager
+        model = Therapist
         fields = ['username', 'password']
         widgets = {
             'username': forms.TextInput(attrs={'class': 'forms-control', 'placeholder': 'Enter username'}),
@@ -193,7 +193,7 @@ class ManagerForm(forms.ModelForm):
 
     def clean_username(self):
         username = self.cleaned_data.get('username')
-        if Manager.objects.filter(username=username).exists():
+        if Therapist.objects.filter(username=username).exists():
             raise forms.ValidationError('USername already exists')
         
         return username 
@@ -209,18 +209,18 @@ class ManagerForm(forms.ModelForm):
         return cleaned_data
     
     def save(self, commit=True, admin_id=None):
-        manager = super().save(commit=False)
-        manager.set_password(self.cleaned_data['password'])
+        therapist = super().save(commit=False)
+        therapist.set_password(self.cleaned_data['password'])
         if admin_id:
-            manager.registered_by_id = admin_id
+            therapist.registered_by_id = admin_id
         if commit:
-            manager.save()
-        return manager
+            therapist.save()
+        return therapist
     
-class ManagerEditForm(forms.ModelForm):
-    """ form for editing manager (without password change )"""
+class TherapistEditForm(forms.ModelForm):
+    """ form for editing therapist (without password change )"""
     class Meta:
-        model = Manager
+        model = Therapist
         fields = ['username', 'is_active']
         widgets = {
             'username': forms.TextInput(attrs={'class': 'form-control'}),
@@ -228,12 +228,12 @@ class ManagerEditForm(forms.ModelForm):
         }
     def clean_username(self):
         username = self.cleaned_data.get('username')
-        if Manager.objects.filter(username=username).exclude(id=self.instance.id).exists():
+        if Therapist.objects.filter(username=username).exclude(id=self.instance.id).exists():
             raise forms.ValidationError('Username already exists')
         return username
 
-class ManagerPasswordForm(forms.Form):
-    """Form for changing manager password"""
+class TherapistPasswordForm(forms.Form):
+    """Form for changing therapist password"""
     new_password = forms.CharField(
         widget=forms.PasswordInput(attrs={'class': 'form-control'}),
         label='New Password'
@@ -253,7 +253,7 @@ class ManagerPasswordForm(forms.Form):
         
         return cleaned_data
     
-""" :::::::: ======= shettle for admin manage manager forms ======= :::::::::"""
+""" :::::::: ======= shettle for admin manage therapist forms ======= :::::::::"""
 """ :::::::: ======= NEXT STEP IS CREATING FUNCTION IN VIEWS.PY ======= ::::::::::::"""
     
 

@@ -2,7 +2,7 @@ from django.core.management.base import BaseCommand
 from django.contrib.sessions.models import Session
 from django.utils import timezone
 from django.contrib.auth import get_user_model
-from chat_analyzer.models import Admin, Manager
+from chat_analyzer.models import Admin, Therapist
 
 class Command(BaseCommand):
     help = 'List all active sessions'

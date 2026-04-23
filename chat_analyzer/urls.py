@@ -17,7 +17,7 @@ urlpatterns = [
     path('register/', views.register_page, name='register_page'),
     path('register/', views.register_page, name='register_page'),
     path('register/admin/', views.admin_register, name='admin_register'),
-    path('register/manager/', views.manager_register, name='manager_register'),
+    path('register/therapist/', views.therapist_register, name='therapist_register'),
     
     # dashboard path
     path('admin/dashboard/', views.admin_dashboard, name='admin_dashboard'),
@@ -32,13 +32,13 @@ urlpatterns = [
     path('admin/clients/<int:client_id>/delete/', views.admin_client_delete, name='admin_client_delete'),
 
 
-    # admin management for manager 
-    path('admin/managers/', views.admin_manager_list, name='admin_manager_list'),
-    path('admin/managers/create/', views.admin_manager_create, name='admin_manager_create'),
-    path('admin/managers/<int:manager_id>/', views.admin_manager_detail, name='admin_manager_detail'),
-    path('admin/managers/<int:manager_id>/edit/', views.admin_manager_edit, name='admin_manager_edit'),
-    path('admin/managers/<int:manager_id>/password/', views.admin_manager_password, name='admin_manager_password'),
-    path('admin/managers/<int:manager_id>/delete/', views.admin_manager_delete, name='admin_manager_delete'),
+    # admin management for therapist 
+    path('admin/therapists/', views.admin_therapist_list, name='admin_therapist_list'),
+    path('admin/therapists/create/', views.admin_therapist_create, name='admin_therapist_create'),
+    path('admin/therapists/<int:therapist_id>/', views.admin_therapist_detail, name='admin_therapist_detail'),
+    path('admin/therapists/<int:therapist_id>/edit/', views.admin_therapist_edit, name='admin_therapist_edit'),
+    path('admin/therapists/<int:therapist_id>/password/', views.admin_therapist_password, name='admin_therapist_password'),
+    path('admin/therapists/<int:therapist_id>/delete/', views.admin_therapist_delete, name='admin_therapist_delete'),
 
     # WhatsApp Upload & Conversations
     path('admin/upload/', views.admin_upload_whatsapp, name='admin_upload_whatsapp'),

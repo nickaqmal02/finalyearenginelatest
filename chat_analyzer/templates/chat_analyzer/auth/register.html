@@ -22,9 +22,9 @@
                         </button>
                     </div>
                     <div class="col-md-4">
-                        <button type="button" class="btn btn-outline-info w-100 py-3" data-bs-toggle="modal" data-bs-target="#managerModal">
+                        <button type="button" class="btn btn-outline-info w-100 py-3" data-bs-toggle="modal" data-bs-target="#therapistModal">
                             <i class="fas fa-user-tie fa-2x mb-2"></i><br>
-                            <strong>Manager</strong><br>
+                            <strong>Therapist</strong><br>
                             <small>Limited access</small>
                         </button>
                     </div>
@@ -81,35 +81,35 @@
     </div>
 </div>
 
-<!-- Manager Registration Modal -->
-<div class="modal fade" id="managerModal" tabindex="-1">
+<!-- Therapist Registration Modal -->
+<div class="modal fade" id="therapistModal" tabindex="-1">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header bg-info text-white">
                 <h5 class="modal-title">
-                    <i class="fas fa-user-tie"></i> Register as Manager
+                    <i class="fas fa-user-tie"></i> Register as Therapist
                 </h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
-                <form method="post" action="{% url 'chat_analyzer:manager_register' %}">
+                <form method="post" action="{% url 'chat_analyzer:therapist_register' %}">
                     {% csrf_token %}
                     <div class="mb-3">
-                        <label for="manager_username" class="form-label">Username</label>
+                        <label for="therapist_username" class="form-label">Username</label>
                         <input type="text" class="form-control" name="username" required>
                     </div>
                     <div class="mb-3">
-                        <label for="manager_password" class="form-label">Password</label>
+                        <label for="therapist_password" class="form-label">Password</label>
                         <input type="password" class="form-control" name="password" required>
                     </div>
                     <div class="mb-3">
-                        <label for="manager_confirm_password" class="form-label">Confirm Password</label>
+                        <label for="therapist_confirm_password" class="form-label">Confirm Password</label>
                         <input type="password" class="form-control" name="confirm_password" required>
                     </div>
                     <div class="alert alert-info">
-                        <small>Note: Manager accounts must be approved by an Admin</small>
+                        <small>Note: Therapist accounts must be approved by an Admin</small>
                     </div>
-                    <button type="submit" class="btn btn-info w-100">Register as Manager</button>
+                    <button type="submit" class="btn btn-info w-100">Register as Therapist</button>
                 </form>
             </div>
         </div>

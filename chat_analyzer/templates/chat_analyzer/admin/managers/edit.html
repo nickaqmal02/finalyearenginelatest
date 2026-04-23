@@ -1,14 +1,14 @@
 {% extends "chat_analyzer/admin/base_admin.html" %}
 {% load crispy_forms_tags %}
 
-{% block title %}Edit {{ manager.username }}{% endblock %}
+{% block title %}Edit {{ therapist.username }}{% endblock %}
 
 {% block admin_content %}
 <div class="row justify-content-center">
     <div class="col-md-6">
         <div class="card">
             <div class="card-header">
-                <h5 class="mb-0"><i class="fas fa-edit"></i> Edit Manager: {{ manager.username }}</h5>
+                <h5 class="mb-0"><i class="fas fa-edit"></i> Edit Therapist: {{ therapist.username }}</h5>
             </div>
             <div class="card-body">
                 <form method="post">
@@ -16,9 +16,9 @@
                     {{ form|crispy }}
                     <div class="mt-3">
                         <button type="submit" class="btn btn-primary">
-                            <i class="fas fa-save"></i> Update Manager
+                            <i class="fas fa-save"></i> Update Therapist
                         </button>
-                        <a href="{% url 'chat_analyzer:admin_manager_detail' manager.id %}" class="btn btn-secondary">
+                        <a href="{% url 'chat_analyzer:admin_therapist_detail' therapist.id %}" class="btn btn-secondary">
                             <i class="fas fa-times"></i> Cancel
                         </a>
                     </div>

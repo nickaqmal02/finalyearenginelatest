@@ -1,6 +1,6 @@
 {% extends "chat_analyzer/admin/base_admin.html" %}
 
-{% block title %}Delete Manager{% endblock %}
+{% block title %}Delete Therapist{% endblock %}
 
 {% block admin_content %}
 <div class="row justify-content-center">
@@ -10,7 +10,7 @@
                 <h5 class="mb-0"><i class="fas fa-exclamation-triangle"></i> Confirm Delete</h5>
             </div>
             <div class="card-body">
-                <p>Are you sure you want to delete manager <strong>{{ manager.username }}</strong>?</p>
+                <p>Are you sure you want to delete therapist <strong>{{ therapist.username }}</strong>?</p>
                 <p class="text-danger">This action cannot be undone!</p>
                 
                 <form method="post">
@@ -19,7 +19,7 @@
                         <button type="submit" class="btn btn-danger">
                             <i class="fas fa-trash"></i> Yes, Delete
                         </button>
-                        <a href="{% url 'chat_analyzer:admin_manager_detail' manager.id %}" class="btn btn-secondary">
+                        <a href="{% url 'chat_analyzer:admin_therapist_detail' therapist.id %}" class="btn btn-secondary">
                             <i class="fas fa-times"></i> Cancel
                         </a>
                     </div>

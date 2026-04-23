@@ -83,15 +83,15 @@
             </a>
         </div> 
         
-        <a href="#managersMenu" class="list-group-item list-group-item-action" data-bs-toggle="collapse">
-            <i class="fas fa-user-tie"></i> Managers <i class="fas fa-chevron-down float-end"></i>
+        <a href="#therapistsMenu" class="list-group-item list-group-item-action" data-bs-toggle="collapse">
+            <i class="fas fa-user-tie"></i> Therapists <i class="fas fa-chevron-down float-end"></i>
         </a>
-        <div class="collapse" id="managersMenu">
-            <a href="{% url 'chat_analyzer:admin_manager_list' %}" class="list-group-item list-group-item-action ps-4">
-                <i class="fas fa-list"></i> All Managers
+        <div class="collapse" id="therapistsMenu">
+            <a href="{% url 'chat_analyzer:admin_therapist_list' %}" class="list-group-item list-group-item-action ps-4">
+                <i class="fas fa-list"></i> All Therapists
             </a>
-            <a href="{% url 'chat_analyzer:admin_manager_create' %}" class="list-group-item list-group-item-action ps-4">
-                <i class="fas fa-plus"></i> Add Manager
+            <a href="{% url 'chat_analyzer:admin_therapist_create' %}" class="list-group-item list-group-item-action ps-4">
+                <i class="fas fa-plus"></i> Add Therapist
             </a>
         </div>
         

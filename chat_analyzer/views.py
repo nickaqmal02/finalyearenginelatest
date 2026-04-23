@@ -2,8 +2,8 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.views.decorators.cache import never_cache
 from django.contrib.auth.hashers import check_password
-from .models import Admin, Manager, Client
-from .forms import LoginForm, ClientForm, ManagerEditForm, ManagerForm, ManagerPasswordForm, WhatsAppUploadForm
+from .models import Admin, Therapist, Client
+from .forms import LoginForm, ClientForm, TherapistEditForm, TherapistForm, TherapistPasswordForm, WhatsAppUploadForm
 from django.views.decorators.csrf import csrf_protect
 from .services.whatsapp_parser import parse_whatsapp_file
 from .models import Conversation
@@ -24,14 +24,14 @@ def register_page(request):
 @csrf_protect
 @never_cache
 def login_view(request):
-    """Handle login for Admin and Manager only"""
+    """Handle login for Admin and Therapist only"""
     
     # If already logged in, redirect
     if request.session.get('user_id') and request.session.get('user_role'):
         if request.session.get('user_role') == 'admin':
             return redirect('chat_analyzer:admin_dashboard')
-        elif request.session.get('user_role') == 'manager':
-            return redirect('chat_analyzer:manager_dashboard')
+        elif request.session.get('user_role') == 'therapist':
+            return redirect('chat_analyzer:therapist_dashboard')
     
     if request.method == 'POST':
         username = request.POST.get('username')
@@ -57,16 +57,16 @@ def login_view(request):
         except Admin.DoesNotExist:
             print(f"Admin '{username}' not found")
         
-        # Check Manager
+        # Check Therapist
         try:
-            manager = Manager.objects.get(username=username)
-            if manager.check_password(password):
-                request.session['user_id'] = manager.id
-                request.session['user_name'] = manager.username
-                request.session['user_role'] = 'manager'
-                messages.success(request, f'Welcome back, {manager.username}!')
-                return redirect('chat_analyzer:manager_dashboard')
-        except Manager.DoesNotExist:
+            therapist = Therapist.objects.get(username=username)
+            if therapist.check_password(password):
+                request.session['user_id'] = therapist.id
+                request.session['user_name'] = therapist.username
+                request.session['user_role'] = 'therapist'
+                messages.success(request, f'Welcome back, {therapist.username}!')
+                return redirect('chat_analyzer:therapist_dashboard')
+        except Therapist.DoesNotExist:
             pass
         
         messages.error(request, 'Invalid username or password. Please try again.')
@@ -116,8 +116,8 @@ def admin_register(request):
     
     return redirect('chat_analyzer:register_page')
 
-# register manager form
-def manager_register(request):
+# register therapist form
+def therapist_register(request):
 
     if request.method == 'POST':
         username = request.POST.get('username')
@@ -128,20 +128,20 @@ def manager_register(request):
             messages.error(request, 'password does not match')
             return redirect('chat_analyzer:register_page')
         
-        if Manager.objects.filter(username=username).exists():
+        if Therapist.objects.filter(username=username).exists():
             messages.error(request, 'username already exists')
             return redirect('chat_analyzer:register_page')
         
-        manager = Manager.objects.create(
+        therapist = Therapist.objects.create(
             username=username,
             status='pending'
 
         )
 
-        manager.set_password(password)
-        manager.save()
+        therapist.set_password(password)
+        therapist.save()
 
-        messages.success(request, 'Manager registeration submitted! Waiting for admin approval.')
+        messages.success(request, 'Therapist registeration submitted! Waiting for admin approval.')
         return redirect('chat_analyzer:login')
     
     return redirect('chat_analyzer:register_page')
@@ -170,9 +170,9 @@ def client_register(request):
     return redirect('chat_analyzer:register_page')
 
 
-""" shettle for register forms client, manager, admin """
+""" shettle for register forms client, therapist, admin """
 
-""" now lets settle for admin manager and client dashboard """
+""" now lets settle for admin therapist and client dashboard """
 def admin_dashboard(request):
     """Admin dashboard view"""
     # Check if admin is logged in
@@ -191,14 +191,14 @@ def admin_dashboard(request):
     # Get statistics
     from .models import Client, Conversation
     total_clients = Client.objects.filter(registered_by=admin).count()
-    total_managers = Manager.objects.filter(registered_by=admin).count()
+    total_therapists = Therapist.objects.filter(registered_by=admin).count()
     total_conversations = Conversation.objects.filter(client__registered_by=admin).count()
     recent_clients = Client.objects.filter(registered_by=admin).order_by('-created_at')[:5]
     
     context = {
         'admin': admin,
         'total_clients': total_clients,
-        'total_managers': total_managers,
+        'total_therapists': total_therapists,
         'total_conversations': total_conversations,
         'recent_clients': recent_clients,
         'current_page_title': 'Admin Dashboard',
@@ -325,25 +325,25 @@ def admin_client_delete(request, client_id):
     
     return render(request, 'chat_analyzer/admin/clients/delete.html', {'client': client})
 
-""" :::::::::::::::::::::::::: ADMIN MANAGE MANAGER VIEWS :::::::::::::::::::::::::::::::::::: """
+""" :::::::::::::::::::::::::: ADMIN MANAGE THERAPIST VIEWS :::::::::::::::::::::::::::::::::::: """
 
-def admin_manager_list(request):
-    """Admin: List all managers"""
+def admin_therapist_list(request):
+    """Admin: List all therapists"""
     if not request.session.get('user_id') or request.session.get('user_role') != 'admin':
         messages.warning(request, 'Please login as admin')
         return redirect('chat_analyzer:login')
     
     admin_id = request.session.get('user_id')
-    managers = Manager.objects.filter(registered_by_id=admin_id).order_by('-created_at')
+    therapists = Therapist.objects.filter(registered_by_id=admin_id).order_by('-created_at')
     
     
     
     
     
-    return render(request, 'chat_analyzer/admin/managers/list.html', {'managers': managers})
+    return render(request, 'chat_analyzer/admin/therapists/list.html', {'therapists': therapists})
 
-def admin_manager_create(request):
-    """Admin: Create new manager"""
+def admin_therapist_create(request):
+    """Admin: Create new therapist"""
     if not request.session.get('user_id') or request.session.get('user_role') != 'admin':
         messages.warning(request, 'Please login as admin')
         return redirect('chat_analyzer:login')
@@ -351,101 +351,101 @@ def admin_manager_create(request):
     admin_id = request.session.get('user_id')
     
     if request.method == 'POST':
-        form = ManagerForm(request.POST)
+        form = TherapistForm(request.POST)
         if form.is_valid():
-            manager = form.save(commit=False, admin_id=admin_id)
-            manager.save()
-            messages.success(request, f'Manager {manager.username} created successfully!')
-            return redirect('chat_analyzer:admin_manager_list')
+            therapist = form.save(commit=False, admin_id=admin_id)
+            therapist.save()
+            messages.success(request, f'Therapist {therapist.username} created successfully!')
+            return redirect('chat_analyzer:admin_therapist_list')
         else:
             messages.error(request, 'Please correct the errors below.')
     else:
-        form = ManagerForm()
+        form = TherapistForm()
     
-    return render(request, 'chat_analyzer/admin/managers/create.html', {'form': form})
+    return render(request, 'chat_analyzer/admin/therapists/create.html', {'form': form})
 
-def admin_manager_detail(request, manager_id):
-    """Admin: View manager details"""
+def admin_therapist_detail(request, therapist_id):
+    """Admin: View therapist details"""
     if not request.session.get('user_id') or request.session.get('user_role') != 'admin':
         messages.warning(request, 'Please login as admin')
         return redirect('chat_analyzer:login')
     
     admin_id = request.session.get('user_id')
-    manager = get_object_or_404(Manager, id=manager_id, registered_by_id=admin_id)
+    therapist = get_object_or_404(Therapist, id=therapist_id, registered_by_id=admin_id)
     
     # Get assigned clients
-    assigned_clients = Client.objects.filter(assigned_to=manager)
+    assigned_clients = Client.objects.filter(assigned_to=therapist)
     
     context = {
-        'manager': manager,
+        'therapist': therapist,
         'assigned_clients': assigned_clients,
         'client_count': assigned_clients.count(),
     }
     
-    return render(request, 'chat_analyzer/admin/managers/detail.html', context)
+    return render(request, 'chat_analyzer/admin/therapists/detail.html', context)
 
-def admin_manager_edit(request, manager_id):
-    """Admin: Edit manager details"""
+def admin_therapist_edit(request, therapist_id):
+    """Admin: Edit therapist details"""
     if not request.session.get('user_id') or request.session.get('user_role') != 'admin':
         messages.warning(request, 'Please login as admin')
         return redirect('chat_analyzer:login')
     
     admin_id = request.session.get('user_id')
-    manager = get_object_or_404(Manager, id=manager_id, registered_by_id=admin_id)
+    therapist = get_object_or_404(Therapist, id=therapist_id, registered_by_id=admin_id)
     
     if request.method == 'POST':
-        form = ManagerEditForm(request.POST, instance=manager)
+        form = TherapistEditForm(request.POST, instance=therapist)
         if form.is_valid():
             form.save()
-            messages.success(request, f'Manager {manager.username} updated successfully!')
-            return redirect('chat_analyzer:admin_manager_detail', manager_id=manager.id)
+            messages.success(request, f'Therapist {therapist.username} updated successfully!')
+            return redirect('chat_analyzer:admin_therapist_detail', therapist_id=therapist.id)
         else:
             messages.error(request, 'Please correct the errors below.')
     else:
-        form = ManagerEditForm(instance=manager)
+        form = TherapistEditForm(instance=therapist)
     
-    return render(request, 'chat_analyzer/admin/managers/edit.html', {'form': form, 'manager': manager})
+    return render(request, 'chat_analyzer/admin/therapists/edit.html', {'form': form, 'therapist': therapist})
 
-def admin_manager_password(request, manager_id):
-    """Admin: Reset manager password"""
+def admin_therapist_password(request, therapist_id):
+    """Admin: Reset therapist password"""
     if not request.session.get('user_id') or request.session.get('user_role') != 'admin':
         messages.warning(request, 'Please login as admin')
         return redirect('chat_analyzer:login')
     
     admin_id = request.session.get('user_id')
-    manager = get_object_or_404(Manager, id=manager_id, registered_by_id=admin_id)
+    therapist = get_object_or_404(Therapist, id=therapist_id, registered_by_id=admin_id)
     
     if request.method == 'POST':
-        form = ManagerPasswordForm(request.POST)
+        form = TherapistPasswordForm(request.POST)
         if form.is_valid():
             new_password = form.cleaned_data['new_password']
-            manager.set_password(new_password)
-            manager.save()
-            messages.success(request, f'Password for {manager.username} reset successfully!')
-            return redirect('chat_analyzer:admin_manager_detail', manager_id=manager.id)
+            therapist.set_password(new_password)
+            therapist.save()
+            messages.success(request, f'Password for {therapist.username} reset successfully!')
+            return redirect('chat_analyzer:admin_therapist_detail', therapist_id=therapist.id)
         else:
             messages.error(request, 'Please correct the errors below.')
     else:
-        form = ManagerPasswordForm()
+        form = TherapistPasswordForm()
     
-    return render(request, 'chat_analyzer/admin/managers/password.html', {'form': form, 'manager': manager})
+    return render(request, 'chat_analyzer/admin/therapists/password.html', {'form': form, 'therapist': therapist})
 
-def admin_manager_delete(request, manager_id):
-    """Admin: Delete manager"""
+def admin_therapist_delete(request, therapist_id):
+    """Admin: Delete therapist"""
     if not request.session.get('user_id') or request.session.get('user_role') != 'admin':
         messages.warning(request, 'Please login as admin')
         return redirect('chat_analyzer:login')
     
     admin_id = request.session.get('user_id')
-    manager = get_object_or_404(Manager, id=manager_id, registered_by_id=admin_id)
+    therapist = get_object_or_404(Therapist, id=therapist_id, registered_by_id=admin_id)
     
     if request.method == 'POST':
-        manager_name = manager.username
-        manager.delete()
-        messages.success(request, f'Manager {manager_name} deleted successfully!')
-        return redirect('chat_analyzer:admin_manager_list')
+        therapist_name = therapist.username
+        therapist.delete()
+        messages.success(request, f'Therapist {therapist_name} deleted successfully!')
+        return redirect('chat_analyzer:admin_therapist_list')
     
-    return render(request, 'chat_analyzer/admin/managers/delete.html', {'manager': manager})
+    return render(request, 'chat_analyzer/admin/therapists/delete.html', {'therapist': therapist})
 
 
 
